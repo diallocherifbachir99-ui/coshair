@@ -198,7 +198,7 @@
     const l = panier(), n = form.nom.value.trim(), c = form.lieu.value.trim();
     msg.textContent = l.length ? `Bonjour COSHAIR, je souhaite commander :\n${l.join('\n')}${n ? `\nNom : ${n}` : ''}${!tl.vide && tl.ok ? `\nTéléphone : ${tl.inter ? '' : '+221 '}${tl.joli}` : ''}${form.mail.value.trim() && mailOk() ? `\nE-mail : ${form.mail.value.trim()}` : ''}${c ? `\nLivraison : ${c}` : ''}` : 'Ajoutez un soin pour composer votre message.';
     if (l.length) err.hidden = true;
-    const total = qs.reduce((t, q) => t + +q.value, 0), nb = $('#nb'); nb.hidden = !total; nb.textContent = `${total} soin${total > 1 ? 's' : ''}`;
+    const total = qs.reduce((t, q) => t + +q.value * (+q.dataset.soins || 1), 0), nb = $('#nb'); nb.hidden = !total; nb.textContent = `${total} soin${total > 1 ? 's' : ''}`;
     qs.forEach((q) => q.closest('.ligne').classList.toggle('pris', +q.value > 0)); msg.classList.toggle('vide', !l.length);
     if (msg._t !== undefined && msg._t !== msg.textContent && document.activeElement?.tagName !== 'INPUT' && !matchMedia('(prefers-reduced-motion: reduce)').matches) msg.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.02)', offset: 0.6 }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
     msg._t = msg.textContent;

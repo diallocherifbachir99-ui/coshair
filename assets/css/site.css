@@ -337,3 +337,7 @@ label{font-weight:600;font-size:16px}label input{display:block;width:100%;height
 .plus{display:none}.js .plus{display:inline-flex;align-items:center;gap:10px;min-height:46px;margin:18px 0 26px;padding:0 20px;border:1.5px solid #04542a;border-radius:16px;background:rgb(255 255 255/.55);color:#04542a;font:600 17px/1 Archivo,Arial,sans-serif;cursor:pointer;transition:background .25s}
 .plus:hover{background:#fff}.plus svg{transition:transform .35s}.plus[aria-expanded=true] svg{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.act__p.ouvert{animation:none}}
+/* commande : la gamme complète, sur toute la largeur */
+.ligne--gamme{grid-column:1/-1}.ligne__q{display:flex;flex:none;gap:clamp(8px,.9vw,14px)}
+.ligne--gamme .ligne__g{width:clamp(76px,7.2vw,112px)}.ligne--gamme .ligne__t{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}.ligne--gamme .qte{margin:0}
+@media(max-width:900px){.ligne--gamme{flex-direction:column;align-items:stretch}.ligne__q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.ligne--gamme .ligne__g{width:100%;max-width:150px}}
