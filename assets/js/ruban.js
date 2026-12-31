@@ -41,17 +41,18 @@
     const sy = scrollY, larg = root.clientWidth;
     W = larg; H = toile.clientHeight; dpr = Math.min(devicePixelRatio || 1, W < 900 ? 1.75 : 2); toile.width = Math.round(W * dpr); toile.height = Math.round(H * dpr);
     R = clamp(W * 0.047, 26, 84); r = R * 0.44; pas = clamp(R * 0.075, 3.4, 6); TOUR = W < 900 ? 14 : 22;
-    obst = [...document.querySelectorAll('.beurres h2,.soins h2,.rituel h2,.cmd h2,.cmd__i p')].map((e) => {
+    obst = [...document.querySelectorAll('.beurres h2,.soins h2,.rituel h2,.gamme h2,.gamme__i p,.cmd h2,.cmd__i p')].map((e) => {
       const b = e.getBoundingClientRect(); let l = b.left, d = b.right; if (/H2|H3|^P$/.test(e.tagName)) { const g = document.createRange(); g.selectNodeContents(e); l = 1e9; d = -1e9; for (const q of g.getClientRects()) { l = Math.min(l, q.left); d = Math.max(d, q.right); } }
       return b.height ? [l, b.top + sy, d, b.bottom + sy] : null; }).filter(Boolean);
     // cartes du rituel : elles se figent en haut de l'écran, leur texte balaie donc le bas de sa carte
     const ol = document.querySelector('.rituel ol'), ot = ol.getBoundingClientRect().top + sy; cartes = [...ol.children].map((li, i) => { const c = li.getBoundingClientRect(), t = ot + i * c.height; li.querySelectorAll('.geste__t>*').forEach((e) => { const b = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); let l = 1e9, d = -1e9; for (const q of g.getClientRects()) { l = Math.min(l, q.left); d = Math.max(d, q.right); } obst.push([l, t + b.top - c.top + (e.tagName === 'SPAN' ? parseFloat(getComputedStyle(e).paddingTop) : 0), d, i === ol.children.length - 1 ? t + b.bottom - c.top - (e.tagName === 'SPAN' ? Math.max(0, b.height - parseFloat(getComputedStyle(e).paddingTop) - 34) : 0) : t + c.height]); }); return [t, c.height]; });
     const dc = cartes[cartes.length - 1], fc = dc[0] + dc[1] * 0.42, ft = document.querySelector('.cmd__i p').getBoundingClientRect().bottom + sy;
     const hb = haut.getBoundingClientRect().top + sy; y0 = hb + H * 0.12; const y1 = bas.getBoundingClientRect().top + sy - 40;
+    const gq = document.querySelector('.gamme').getBoundingClientRect(), g0 = gq.top + sy, g1 = gq.bottom + sy - H * 0.25;   // la gamme : les rubans repassent à l'écran, derrière son verre
     const n = Math.max(8, Math.floor((y1 - y0) / PASY)), M = R * 3.2, K = 72, px = (k) => -M + (W + 2 * M) * k / (K - 1), cell = (W + 2 * M) / (K - 1), clair = R + r + 22, saut = Math.max(2, Math.ceil(70 / cell));
     const cout = Array.from({ length: n }, () => new Float32Array(K)), de = Array.from({ length: n }, () => new Int16Array(K));
     for (let i = 0; i < n; i++) {
-      const y = y0 + i * PASY, ca = W > 900 && cartes.find((q) => y >= q[0] && y < q[0] + q[1] * 0.62), but = W > 900 && y > fc ? W * (y < ft ? -0.09 : 0.46 + 0.36 * Math.sin((y - ft) / (H * 0.3) - 0.9)) : ca ? W * (0.24 + 0.07 * Math.sin((y - ca[0]) / ca[1] * 5)) : W * (0.5 + 0.44 * Math.sin(1.25 + (y - y0) / (H * 0.36))), loc = new Float32Array(K);
+      const y = y0 + i * PASY, ca = W > 900 && cartes.find((q) => y >= q[0] && y < q[0] + q[1] * 0.62), but = W > 900 && y > fc ? W * (y > g0 && y < g1 ? 0.6 + 0.3 * Math.sin((y - g0) / (H * 0.3) + 0.9) : y < ft ? -0.09 : 0.46 + 0.36 * Math.sin((y - ft) / (H * 0.3) - 0.9)) : ca ? W * (0.24 + 0.07 * Math.sin((y - ca[0]) / ca[1] * 5)) : W * (0.5 + 0.44 * Math.sin(1.25 + (y - y0) / (H * 0.36))), loc = new Float32Array(K);
       for (let k = 0; k < K; k++) { const x = px(k); let c = Math.pow((x - but) / W, 2) * (W > 900 && y > fc ? 9 : ca ? 5 : 1.4); if (x < R || x > W - R) c += 0.25; if (!i && x < W + R * 1.6) c += 900; for (const o of obst) { if (y > o[1] - clair - PASY && y < o[3] + clair + PASY && x > o[0] - clair && x < o[2] + clair) c += 60; } loc[k] = c; }
       for (let k = 0; k < K; k++) { let m = 1e9, q = k; if (!i) m = 0; else for (let j = Math.max(0, k - saut); j <= Math.min(K - 1, k + saut); j++) { const e = cout[i - 1][j] + Math.pow((k - j) * cell / 70, 2) * 0.5; if (e < m) { m = e; q = j; } } cout[i][k] = m + loc[k]; de[i][k] = q; }
     }

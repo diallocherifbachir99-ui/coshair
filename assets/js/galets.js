@@ -9,7 +9,7 @@
   const R = 0.5 - B, YC = HT - B - R, goutte = (x, y) => {   // cercle, puis deux tangentes jusqu'à la pointe légèrement adoucie
     if (Math.hypot(x - 0.5, y - YC) < R) return true; const L = YC - B, s = R / L, yt = YC - R * s; return y > B && y < yt && Math.abs(x - 0.5) < (y - B) * Math.tan(Math.asin(s)); };
   const rayons = (dans) => ANG.map((_, i) => { let a = 0, b = 1.4; for (let k = 0; k < 22; k++) { const m = (a + b) / 2; dans(CX + CO[i] * m, CY + SI[i] * m) ? a = m : b = m; } return a; });
-  const FORMES = [rayons(arrondi(5.5, 2.15)), rayons(goutte), rayons(arrondi(2.1, 6))], ROND = ANG.map(() => 0.36);
+  const FORMES = [rayons(arrondi(5.5, 2.15)), rayons(goutte), rayons(arrondi(2.1, 6)), rayons(arrondi(3.4, 3.4))], ROND = ANG.map(() => 0.36);
   const contour = (r, t, a, k = 1) => { let s = ''; for (let i = 0; i < N; i++) { const q = ANG[i], o = a * (Math.sin(3 * q + t * 1.15) + 0.7 * Math.sin(2 * q - t * 0.8 + 1) + 0.45 * Math.sin(5 * q + t * 1.7)), m = Math.max(0, r[i] * k + o); s += `${i ? ',' : ''}${((CX + CO[i] * m) * 100).toFixed(2)}% ${((CY + SI[i] * m) / HT * 100).toFixed(2)}%`; } return `polygon(${s})`; };
 
   /* photos du rituel : cadre de proportions libres ; mousse (laver), galet de crème (nourrir), goutte inclinée (sceller) */

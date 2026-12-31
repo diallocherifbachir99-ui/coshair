@@ -172,6 +172,14 @@
   $$('.soin').forEach((e) => so.observe(e));
   const aller = (el) => { const y = el.id === 'film' ? 0 : el; if (lenis) lenis.scrollTo(y, { duration: 1.2, force: true }); else if (y === 0) scrollTo(0, 0); else el.scrollIntoView(); };
 
+  // « Voir plus » : déplie la présentation d'un soin ; au repli, le bouton reste au même endroit de l'écran
+  $$('.plus').forEach((b) => b.addEventListener('click', () => {
+    const c = document.getElementById(b.getAttribute('aria-controls')), o = b.getAttribute('aria-expanded') !== 'true', y = scrollY, h = b.getBoundingClientRect().top, t = o ? 'Voir moins' : 'Voir plus';
+    c.classList.toggle('ouvert', o); b.setAttribute('aria-expanded', o); b.firstElementChild.textContent = t; b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^Voir (plus|moins)/, t));
+    const v = o ? y : Math.max(0, scrollY + b.getBoundingClientRect().top - h); if (lenis) { lenis.resize(); lenis.scrollTo(v, { immediate: true, force: true }); } else scrollTo(0, v);
+    if (o) c.focus({ preventScroll: true });
+  }));
+
   /* ---- commande ---- */
   const form = $('#form'), qs = $$('.qte input'), msg = $('#msg'), err = $('#err'), num = form.dataset.whatsapp.replace(/\D/g, '');
   if (num && form.dataset.email.trim()) $('#noteNum').hidden = true;
@@ -218,7 +226,7 @@
   });
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     const c = $(a.getAttribute('href')); if (!c) return; e.preventDefault();
-    if (a.dataset.ajoute) { const q = $(`#q-${a.dataset.ajoute}`); if (+q.value === 0) poser(q, 1); }
+    if (a.dataset.ajoute) a.dataset.ajoute.split(' ').forEach((s) => { const q = $(`#q-${s}`); if (+q.value === 0) poser(q, 1); });
     aller(c); if (c.id !== 'film') { c.tabIndex = -1; c.focus({ preventScroll: true }); }
   }));
 })();
